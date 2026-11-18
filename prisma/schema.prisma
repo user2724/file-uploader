@@ -36,7 +36,7 @@ model File {
   filename String?
   size String?
   author User @relation(fields: [authorId], references: [id])
-  folder Folder? @relation(fields: [folderId], references: [id]) 
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
   authorId Int
   folderId Int?
 }

@@ -287,6 +287,15 @@ res.render("folder.ejs", { chosenFolder: chosenFolder, folderFiles: folderFiles}
 
 })
 
+app.post("/delete-folder/:id", async (req, res) => {
+    const folderId = Number(req.params.id)
+
+    await prisma.folder.delete({
+        where: { id: folderId }
+    })
+    res.redirect("/")
+})
+
     app.get("/sign-up", (req, res) => {
         res.render("sign-up.ejs", {error: null, email: null, name: null})
     })
