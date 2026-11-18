@@ -1,0 +1,23 @@
+<html>
+
+<body>
+
+<% if (allFolders.length > 0) { %>
+
+<% allFolders.forEach(folder => { %>
+    <div id="folder-container">
+         <form action="/folder/<%= folder.id %>" method="GET">
+                <button type="submit"><%= folder.folderName %></button>
+            </form>
+    </div>
+<% }) %>
+
+<% }  else { %>
+    <h2>There are no folders yet.</h2>
+<% } %>
+
+
+</body>
+
+
+</html>

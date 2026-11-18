@@ -91,32 +91,30 @@ async function start() {
 
             if ( req.user) {
                  files = await prisma.file.findMany({
-                where: { authorId: req.user.id}            
+                where: { authorId: req.user.id},
+                include: { folder: true }            
                  })
 
                 folders = await prisma.folder.findMany({
-                    where: { authorId: req.user.id}
+                    where: { authorId: req.user.id},
+                    include: { files: true }
             })
-
-            /*if (req.user) {
-                 folders = await prisma.folder.findMany({
-                    where: { authorId: req.user.id}
-                })     
-            }*/
         
             console.log(req.user)
         }
             res.render("index.ejs", { files, folders, errorMessage: req.flash('error') })
             //const files = req.user.files
+            console.log("folders: ", folders)
+            console.log("files: ", files)
             
         } catch (error) {
             console.error(error)
             res.status(500).send("ERROR LOADING DATA")
         }
     })
-//const uploadMiddleware = upload.fields([{ name: 'avatar', maxCount: 1 }, { name: 'gallery', maxCount: 8 }])
+
 app.post("/upload-file", upload.single('filename'), async (req, res, next) => {
-//console.log(req.file.originalname, req.file.size)
+
 try {
     if (!req.user) { return res.status(400).send("Please log in.")}
     if (!req.file) { return res.status(401).send("No file uploaded. ")}
@@ -128,7 +126,7 @@ try {
     .from("avatars")
     .upload(filePath, req.file.buffer, {
         contentType: req.file.mimetype,
-        upsert: false
+        upsert: false   
     })
 
     if (error) throw error
@@ -164,6 +162,59 @@ app.get("/open-file/:id", async (req, res, next) => {
 
    
     return res.redirect(file.fileUrl)
+})
+
+app.post("/delete-file/:id", async (req, res) => {
+    const fileId = Number(req.params.id)
+
+     await prisma.file.delete({
+        where: { id: fileId }
+    }) 
+
+    res.redirect("/")
+})
+
+
+
+app.post("/move-file/:id", async (req, res) => {
+
+    const fileId = Number(req.params.id) // The file that you are selecting
+    const { folderName } = req.body     // The folder you want to move it to
+    
+
+    /*await prisma.user.update({
+    
+        where: { id: req.user.id },
+
+        data: {
+          folders: {
+
+          }
+        }
+    })*/
+
+const folder = await prisma.folder.findUnique({
+    where: { folderName: folderName}
+})
+const folderId = folder.id
+
+
+    const file = await prisma.file.update({
+        where: { id: fileId },
+
+        data: { 
+            folder: { connect: { folderName: folderName, id: folderId } }
+            
+        },
+
+        include: {
+            folder: true
+            
+        },
+
+    })
+    res.redirect("/")
+    console.log("Updated File: ", file)
 })
 
 app.post("/add-file", async (req, res) => {
@@ -214,6 +265,26 @@ folders: {
 
     console.log("Updated user: ", user)
     res.redirect("/")
+})
+
+app.get("/folders", async (req, res) => {
+    const allFolders = await prisma.folder.findMany({
+        where: { authorId: req.user.id },
+        include: { files: true }
+    })
+    res.render("folders.ejs", { allFolders: allFolders})
+})
+
+app.get("/folder/:id", async (req, res) => {
+
+    const folderId = Number(req.params.id)
+const chosenFolder = await prisma.folder.findUnique({
+    where: { id: folderId},
+    include: {files: true}
+})
+const folderFiles = chosenFolder?.files // accesses all files of the chosen folder
+res.render("folder.ejs", { chosenFolder: chosenFolder, folderFiles: folderFiles})
+
 })
 
     app.get("/sign-up", (req, res) => {

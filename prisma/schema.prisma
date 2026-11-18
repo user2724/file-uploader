@@ -23,7 +23,7 @@ model User {
 
 model Folder {
   id Int @id @default(autoincrement())
-  folderName String
+  folderName String @unique
   author User @relation(fields: [authorId], references: [id])
   authorId Int
   files File[]

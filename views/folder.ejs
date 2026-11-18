@@ -1,0 +1,24 @@
+<html>
+
+<body>
+
+<% if (locals.chosenFolder) { %>
+<h1><%= chosenFolder.folderName %></h1>
+
+<% if (folderFiles.length > 0) { %>
+    <% folderFiles.forEach(file => { %>
+        <div class="file-container">
+        <h3><%= file.filename %></h3>
+        <p><%= file.size %> Bytes</p>
+        </div>
+  <%  }) %>
+<% }  else  { %>
+    <h2>This folder has no files yet.</h2>
+<% } %>
+
+<% } else { %>
+    <h1>The page you are looking for does not exist.</h1>
+<% } %>
+</body>
+
+</html>
