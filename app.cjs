@@ -8,12 +8,11 @@ const passport = require("passport")
 const LocalStrategy = require('passport-local').Strategy
 const flash = require('connect-flash')
 const multer = require("multer")
-const zip = require('express-zip')
+const expressLayouts = require('express-ejs-layouts')
 const upload = multer({ /*dest: 'uploads/'*/
     storage: multer.memoryStorage(),
     limits: { fileSize: 10 * 1024 * 1024}
 })
-
 const { createClient } = require("@supabase/supabase-js")
 
 const supabaseUrl = process.env.SUPABASE_URL
@@ -31,7 +30,9 @@ const supabase = createClient(supabaseUrl, supabaseApiKey)
 
 app.set("view engine", "ejs")
 app.set("views", path.join(__dirname, "views"))
-
+app.use(express.static('public'))
+app.use(expressLayouts)
+app.set('layout', 'main')
 
 
 
@@ -79,6 +80,8 @@ app.use((req, res, next) => {
 });
 
 
+
+
 async function start() {
     const { prisma } = await import("./lib/prisma.js")
     
@@ -106,12 +109,32 @@ async function start() {
             res.render("index.ejs", { files, folders, errorMessage: req.flash('error') })
             //const files = req.user.files
             console.log("folders: ", folders)
-            console.log("files: ", files)
+            
             
         } catch (error) {
             console.error(error)
             res.status(500).send("ERROR LOADING DATA")
         }
+    })
+
+    app.get("/files", async (req, res) => {
+let files = []
+let folders = []
+
+if ( req.user) {
+                 files = await prisma.file.findMany({
+                where: { authorId: req.user.id},
+                include: { folder: true }            
+                 })
+
+                 folders = await prisma.folder.findMany({
+                    where: { authorId: req.user.id},
+                    include: { files: true }
+            })
+                }
+
+       res.render("files", { files, folders, errorMessage: req.flash('error') })
+       console.log("files: ", files)
     })
 
 app.post("/upload-file", upload.single('filename'), async (req, res, next) => {
@@ -142,7 +165,7 @@ try {
             authorId: req.user.id
         }
     })
-res.redirect("/")
+res.redirect("/files")
 } catch (err) {
     console.error("Upload failed:", err)
     if (res.headersSent) {
@@ -151,6 +174,27 @@ res.redirect("/")
     return res.status(500).send("Upload failed. Please check the server logs and Supabase configuration.")
 }
 
+})
+
+app.get("/file/:id", async (req, res) => {
+
+    const fileId = Number(req.params.id) 
+
+    const file = await prisma.file.findUnique({
+        where: { id: fileId, authorId: req.user.id }
+    })
+
+
+let folders = []
+
+if ( req.user) {
+                 folders = await prisma.folder.findMany({
+                    where: { authorId: req.user.id},
+                    include: { files: true }
+            })
+                }
+
+res.render("file", { file: file, folders, errorMessage: req.flash('error')})
 })
 
 app.get("/open-file/:id", async (req, res, next) => {
@@ -172,7 +216,7 @@ app.post("/delete-file/:id", async (req, res) => {
         where: { id: fileId, authorId: req.user.id }
     }) 
 
-    res.redirect("/")
+    res.redirect("/files")
 })
 
 
@@ -203,7 +247,7 @@ const folderId = folder.id
         },
 
     })
-    res.redirect("/")
+    res.redirect("/files")
     console.log("Updated File: ", file)
 })
 

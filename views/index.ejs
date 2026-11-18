@@ -2,84 +2,17 @@
 
 <body>
 
-
+<% if (!locals.user) { %>
 <h1>Welcome to Google Drive!</h1>
+<% } %>
 
 <% if (locals.user) { %>
 
  <h2>Welcome, <%= user.name %></h2> 
  
 
- <form action="/upload-file" method="POST" enctype="multipart/form-data">
-    <h4>Add a new file:</h4>
 
-    <label for="file-upload">Choose a file:</label>
-     <input name="filename" type="file" id="file-upload">
-
-    <button type="submit">Upload</button>
-    </form>
-
-<% if (files.length > 0) { %>
-    <h2>My Files</h2>
-
-<div class="all-files">
-   <% files.forEach(file => { %>
-        <h4><%= file.filename %></h4>
-       <h5><%= file.size %> Bytes</h5>
-        <form action="/open-file/<%= file.id %>" method="GET">
-            <button type="submit">Open</button>
-        </form>
-        <button class="openModalButton" type="button" data-file-id="<%= file.id %>">Move</button>
-
-        <form action="/download-file/<%= file.id %>" method="GET">
-            <button type="submit">Download</button>
-        </form>
-        
-
-        <form action="/delete-file/<%= file.id %>" method="POST">
-            <button type="submit">Delete</button>
-        </form>
-  <%  }) %>
-
-
-<dialog id="formModal">
-<button id="closeModalButton" type="button">Close</button>
-    <form id="move-form" method="POST">
-<label for="folderName">Move to</label>
-<select id="folderName" name="folderName">
-<% if (folders.length > 0) { %>
-   <% folders.forEach(folder => { %>
-        <option value="<%= folder.folderName %>"><%= folder.folderName %></option>
-   <% }) %>
-<% } %>
-    </select>
-<button type="submit">Submit</button>
-    </form>
-</dialog>
-
-<script>
-
-const modal = document.getElementById("formModal")
-const closeBtn = document.getElementById("closeModalButton")
-const moveForm = document.getElementById("move-form")
-
-
-
-document.querySelectorAll('[class="openModalButton"]').forEach(btn => {
-    btn.addEventListener('click', () => {
-        moveForm.action = "/move-file/" + btn.dataset.fileId
-        modal.showModal()
-    })
-})
-
-
-closeBtn.addEventListener('click', () => {
-    modal.close()
-})
-
-</script>
-</div>
-<% } %>
+<%- include("../partials/upload-file.ejs") %>
 
 <form action="/add-folder" method="POST">
 <h4>Add folder (replace with button later) </h4>
@@ -90,12 +23,6 @@ closeBtn.addEventListener('click', () => {
 
 </form>
 
-
-
-<form action="/folders" method="GET">
-<button type="submit">Folders</button>
-
-</form>
 
 <form action="/log-out" method="POST">
     <button type="submit">Log Out</button>

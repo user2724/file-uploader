@@ -1,0 +1,34 @@
+<button id="open-upload-modal" type="button">Upload file</button>
+
+<dialog id="upload-modal">
+
+    <button type="button" id="close-upload-modal">X</button>
+
+    <form id="upload-form" action="/upload-file" method="POST" enctype="multipart/form-data">
+
+        <h4>Add a new file:</h4>
+
+     <input name="filename" type="file" id="file-upload">
+
+    <button type="submit">Upload</button>
+
+    </form>
+
+</dialog>
+
+<script>
+
+const uploadModal = document.getElementById("upload-modal")
+const closeUploadModal = document.getElementById("close-upload-modal")
+
+const openUploadModal = document.getElementById("open-upload-modal")
+
+openUploadModal.addEventListener('click', () => {
+    uploadModal.showModal()
+})
+
+closeUploadModal.addEventListener('click', () => {
+    uploadModal.close()
+})
+
+</script>

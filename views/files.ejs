@@ -1,0 +1,59 @@
+
+<body>
+
+<%- include("../partials/upload-file.ejs") %>
+
+
+<% if (files.length > 0) { %>
+    <h2>My Files</h2>
+
+<div class="all-files">
+   <% files.forEach(file => { %>
+    
+    <form action="file/<%= file.id %>" method="GET">
+        <button type="submit"><%= file.filename %></button>
+    </form>
+        
+       
+  <%  }) %>
+
+
+<dialog id="formModal">
+<button id="closeModalButton" type="button">Close</button>
+    <form id="move-form" method="POST">
+<label for="folderName">Move to</label>
+<select id="folderName" name="folderName">
+<% if (folders.length > 0) { %>
+   <% folders.forEach(folder => { %>
+        <option value="<%= folder.folderName %>"><%= folder.folderName %></option>
+   <% }) %>
+<% } %>
+    </select>
+<button type="submit">Submit</button>
+    </form>
+</dialog>
+
+<script>
+
+const modal = document.getElementById("formModal")
+const closeBtn = document.getElementById("closeModalButton")
+const moveForm = document.getElementById("move-form")
+
+
+
+document.querySelectorAll('[class="openModalButton"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        moveForm.action = "/move-file/" + btn.dataset.fileId
+        modal.showModal()
+    })
+})
+
+
+closeBtn.addEventListener('click', () => {
+    modal.close()
+})
+
+</script>
+</div>
+<% } %>
+</body>

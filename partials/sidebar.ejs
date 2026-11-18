@@ -1,0 +1,32 @@
+<% if (locals.user) { %>
+
+
+<aside class="sidebar">
+
+<h2>SideBar</h2>
+
+<nav>
+<ul>
+
+<form action="/" method="GET">
+<button type="submit">Home</button>
+
+</form>
+
+<form action="/files" method="GET">
+<button type="submit">Files</button>
+</form>
+
+<form action="/folders" method="GET">
+<button type="submit">Folders</button>
+
+
+
+</form>
+
+</ul>
+</nav>
+
+</aside>
+
+<% } %>
