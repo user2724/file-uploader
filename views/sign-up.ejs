@@ -20,5 +20,9 @@
 <button type="submit">Submit</button>
 </form>
 <%- include("../partials/errors.ejs") %>
+
+<% if (locals.error) { %>
+    <p><%= error %></p>
+<% } %>
 </body>
 </html>

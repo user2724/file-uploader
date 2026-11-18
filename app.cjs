@@ -8,6 +8,7 @@ const passport = require("passport")
 const LocalStrategy = require('passport-local').Strategy
 const flash = require('connect-flash')
 const multer = require("multer")
+const zip = require('express-zip')
 const upload = multer({ /*dest: 'uploads/'*/
     storage: multer.memoryStorage(),
     limits: { fileSize: 10 * 1024 * 1024}
@@ -168,7 +169,7 @@ app.post("/delete-file/:id", async (req, res) => {
     const fileId = Number(req.params.id)
 
      await prisma.file.delete({
-        where: { id: fileId }
+        where: { id: fileId, authorId: req.user.id }
     }) 
 
     res.redirect("/")
@@ -180,18 +181,7 @@ app.post("/move-file/:id", async (req, res) => {
 
     const fileId = Number(req.params.id) // The file that you are selecting
     const { folderName } = req.body     // The folder you want to move it to
-    
 
-    /*await prisma.user.update({
-    
-        where: { id: req.user.id },
-
-        data: {
-          folders: {
-
-          }
-        }
-    })*/
 
 const folder = await prisma.folder.findUnique({
     where: { folderName: folderName}
@@ -200,7 +190,7 @@ const folderId = folder.id
 
 
     const file = await prisma.file.update({
-        where: { id: fileId },
+        where: { id: fileId, authorId: req.user.id },
 
         data: { 
             folder: { connect: { folderName: folderName, id: folderId } }
@@ -215,6 +205,27 @@ const folderId = folder.id
     })
     res.redirect("/")
     console.log("Updated File: ", file)
+})
+
+app.get("/download-file/:id", async (req, res) => {
+
+    const fileId = Number(req.params.id)
+    const file = await prisma.file.findUnique({
+        where: { id: fileId, authorId: req.user.id }
+    })
+if (!file) { return res.status(401).send("File not found.")}
+
+/*const safeFilename = path.basename(req.params.filename)
+const filePath = path.join(__dirname, 'files', safeFilename)
+
+res.download(filePath, (err) => {
+    if (err && !res.headersSent) {
+        res.status(404).send('Requested file does not exist.')
+    }
+})*/
+
+res.redirect(`${file.fileUrl}?download=${encodeURIComponent(file.filename)}`)
+
 })
 
 app.post("/add-file", async (req, res) => {
@@ -361,7 +372,7 @@ const errors = validationResult(req)
                 error.code === "P2002"
             ) {
                 return res.status(409).render("sign-up.ejs", {
-                    error: "An account with that email already exists.",
+                    error: "An account with this email already exists.",
                     name,
                     email
                 })

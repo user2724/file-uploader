@@ -30,7 +30,13 @@
             <button type="submit">Open</button>
         </form>
         <button class="openModalButton" type="button" data-file-id="<%= file.id %>">Move</button>
-        <form action="delete-file/<%= file.id %>" method="POST">
+
+        <form action="/download-file/<%= file.id %>" method="GET">
+            <button type="submit">Download</button>
+        </form>
+        
+
+        <form action="/delete-file/<%= file.id %>" method="POST">
             <button type="submit">Delete</button>
         </form>
   <%  }) %>
