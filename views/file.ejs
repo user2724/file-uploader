@@ -3,35 +3,67 @@
 <body>
 
 <% if (locals.file) { %>
-<h4><%= file.filename %></h4>
-       <h5><%= file.size %> Bytes</h5>
+    <div class="top-container">
+        <div class="top-left-container">
+<h1 class="file-header"><%= file.filename %></h1>
+        </div>
+<div class="top-right-container" id="top-right-file-container">
+       
         <form action="/open-file/<%= file.id %>" method="GET">
-            <button type="submit">Open</button>
+            <button id="open-btn" class="non-list-btn" type="submit">Open</button> 
         </form>
-        <button class="openModalButton" type="button" data-file-id="<%= file.id %>">Move</button>
+        <button id="move-btn" class="openModalButton" type="button" data-file-id="<%= file.id %>">Move</button>
 
         <form action="/download-file/<%= file.id %>" method="GET">
-            <button type="submit">Download</button>
+            <button id="download-btn" class="non-list-btn" type="submit">Download</button>
         </form>
         
 
         <form action="/delete-file/<%= file.id %>" method="POST">
-            <button type="submit">Delete</button>
+            <button id="delete-btn" class="non-list-btn" type="submit">Delete</button>
         </form>
+        </div>
+</div>
+        <div  class="list-container" id="file-info">
+            
+            <h2 id="file-info-header">File Information</h2>
+            <div class="file-info-item">
+<p class="info-item">Name</p>
+            <h3  class="main-info-item"><%= file.filename %></h3>
+            </div>
+            
+            <div class="file-info-item">
+                <p class="info-item">Size</p>
+                  <h4 class="main-info-item"><%= file.size %> Bytes</h4>
+            </div>
 
+ <div class="file-info-item">
+                <p class="info-item">Folder</p>
+ <h4  class="main-info-item"><%= file.folder ? file.folder.folderName : 'No Folder' %></h4>    
+            </div>
 
-<dialog id="formModal">
-<button id="closeModalButton" type="button">Close</button>
-    <form id="move-form" method="POST">
-<label for="folderName">Move to</label>
-<select id="folderName" name="folderName">
+        
+        
+
+<dialog class="modal" id="formModal">
+
+<button class="close-modal" id="closeModalButton" type="button">X</button>
+
+    <form  class="modal-form" id="move-form" method="POST">
+        <h3>Move file</h3>
+        <div class="label-input-btn-container">
+<div class="label-input-container">
+<label for="folderId">Move to</label>
+<select id="folderId" name="folderId">
 <% if (folders.length > 0) { %>
    <% folders.forEach(folder => { %>
-        <option value="<%= folder.folderName %>"><%= folder.folderName %></option>
+        <option value="<%= folder.id %>"><%= folder.folderName %></option>
    <% }) %>
 <% } %>
     </select>
-<button type="submit">Submit</button>
+    </div>
+<button class="modal-button" id="move-file-submit" type="submit">Submit</button>
+</div>
     </form>
 </dialog>
 

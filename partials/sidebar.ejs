@@ -3,29 +3,36 @@
 
 <aside class="sidebar">
 
-<h2>SideBar</h2>
+     <div class="header-container">
+        <svg id="home-page-img" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="100" height="100" viewBox="0,0,256,256">
+<g fill="#000000" fill-rule="nonzero" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="" stroke-dashoffset="0" font-family="none" font-weight="none" font-size="none" text-anchor="none" style="mix-blend-mode: normal"><g transform="scale(5.12,5.12)"><path d="M20,8c-6.46094,0 -11.63281,5.10938 -11.90625,11.5c-4.67578,1.27734 -8.09375,5.49609 -8.09375,10.5c0,6.04688 4.95313,11 11,11h30c4.94531,0 9,-4.05469 9,-9c0,-3.89844 -2.59766,-7.20703 -6.09375,-8.375c-0.21094,-5.86328 -4.99609,-10.625 -10.90625,-10.625c-1.03906,0 -2.00781,0.25781 -2.96875,0.53125c-2.14844,-3.26953 -5.8125,-5.53125 -10.03125,-5.53125zM20,10c3.72656,0 6.99219,2.09375 8.71875,5.09375l0.4375,0.71875l0.78125,-0.28125c1,-0.36328 1.97266,-0.53125 3.0625,-0.53125c4.95313,0 9,4.04688 9,9v1.09375l0.78125,0.1875c2.93359,0.69141 5.21875,3.48828 5.21875,6.71875c0,3.85547 -3.14453,7 -7,7h-30c-4.95312,0 -9,-4.04687 -9,-9c0,-4.32812 3.05859,-8.00391 7.1875,-8.8125l0.8125,-0.15625v-1.03125c0,-5.56641 4.43359,-10 10,-10zM25,18.59375l-0.71875,0.6875l-6,6l1.4375,1.4375l4.28125,-4.28125v11.5625h2v-11.5625l4.28125,4.28125l1.4375,-1.4375l-6,-6z"></path></g></g>
+</svg>
+<div class="file-store-container"><h2 class="fileStore">file</h2><h2 id="right-file-store" class="fileStore">Store</h2>
+</div> 
+</div>
 
-<nav>
-<ul>
+<ul class="sidebar-list">
 
 <form action="/" method="GET">
-<button type="submit">Home</button>
+<button class="sidebar-btn" type="submit"><i class="sidebar-icons"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="25" width="25" fill="black"><path d="M6,19H9V13h6v6h3V10L12,5.5L6,10v9ZM4,21V9l8-6l8,6V21H13V15H11v6H4Zm8-8.75Z"/></svg></i>Home</button>
 
 </form>
 
 <form action="/files" method="GET">
-<button type="submit">Files</button>
+<button class="sidebar-btn" type="submit"><i class="sidebar-icons"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="25" width="25" fill="black"><path d="M8,18h8V16H8v2Zm0-4h8V12H8v2ZM6,22q-0.82,0-1.41-0.59T4,20V4Q4,3.17 4.59,2.59T6,2h8l6,6V20q0,0.82-0.59,1.41T18,22H6ZM13,9V4H6V20H18V9H13ZM6,4V9V4V9V20V4Z"/></svg></i>Files</button>
 </form>
 
 <form action="/folders" method="GET">
-<button type="submit">Folders</button>
-
-
+<button class="sidebar-btn" type="submit"><i class="sidebar-icons"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="25" width="25" fill="black"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4h6l2,2h8q0.83,0 1.41,0.59Q22,7.18 22,8V18q0,0.82-0.59,1.41T20,20H4Zm0-2H20V8H11.18l-2-2H4V18Zm0,0V6V8V18Z"/></svg></i>Folders</button>
 
 </form>
 
+<form id="log-out-form" action="/log-out" method="POST">
+    <button class="sidebar-btn" id="log-out-btn" type="submit"><i class="sidebar-icons"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="25" width="25" fill="black"><path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3h7V5H5V19h7v2H5Zm11-4l-1.38-1.45L17.18,13H9V11h8.18L14.63,8.45L16,7l5,5l-5,5Z"/></svg></svg></i>Log out</button>
+</form>
+
 </ul>
-</nav>
+
 
 </aside>
 

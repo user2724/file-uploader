@@ -4,25 +4,38 @@
 
 <h1>Sign Up</h1>
 
-<form action="/sign-up" method="POST">
+<form class="user-form" action="/sign-up" method="POST">
+    <div class="user-label-input-container">
 <label for="name">Name</label>
 <input type="text" name="name" id="name" required>
+</div>
 
+<div class="user-label-input-container">
 <label for="email">Email</label>
 <input type="email" name="email" id="email"  required>
+</div>
 
+<div class="user-label-input-container">
 <label for="password">Password</label>
 <input type="password" name="password" id="password" required>
+</div>
 
+<div class="user-label-input-container">
 <label for="confirmPassword">Confirm Password</label>
     <input name="confirmPassword" type="password" id="confirmPassword" required>
-
-<button type="submit">Submit</button>
+</div>
+<button id="log-in-submit" type="submit">Submit</button>
 </form>
+
+<div class="form-errors">
 <%- include("../partials/errors.ejs") %>
 
 <% if (locals.error) { %>
     <p><%= error %></p>
 <% } %>
+
+</div>
+
+<a href="/">Back to login</a>
 </body>
 </html>

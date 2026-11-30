@@ -1,17 +1,17 @@
-<button id="open-upload-modal" type="button">Upload file</button>
+<button class="non-list-btn" id="open-upload-modal" type="button">Upload file</button>
 
-<dialog id="upload-modal">
+<dialog class="modal" id="upload-modal">
 
-    <button type="button" id="close-upload-modal">X</button>
+    <button class="close-modal" type="button" id="close-upload-modal">X</button>
 
-    <form id="upload-form" action="/upload-file" method="POST" enctype="multipart/form-data">
+    <form  class="modal-form" id="upload-form" action="/upload-file" method="POST" enctype="multipart/form-data">
 
-        <h4>Add a new file:</h4>
+        <h3>Add a new file</h3>
 
      <input name="filename" type="file" id="file-upload">
 
-    <button type="submit">Upload</button>
-
+    <button class="modal-button" type="submit">Upload</button>
+<%- include("../partials/server-errors.ejs") %>
     </form>
 
 </dialog>
@@ -30,5 +30,7 @@ openUploadModal.addEventListener('click', () => {
 closeUploadModal.addEventListener('click', () => {
     uploadModal.close()
 })
-
+if (locals.uploadError && uploadError.length > 0) {
+    uploadModal.showModal()
+}
 </script>

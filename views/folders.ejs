@@ -1,24 +1,43 @@
 <html>
 
 <body>
+    <div class="top-container">
+
+<div class="top-left-container">
+    <h1>Folders</h1>
+</div>
+<div class="top-right-container">
+<%- include("../partials/add-folder.ejs") %>
+</div>
+
+    </div>
+
+
 
 <% if (allFolders.length > 0) { %>
-
+<div class="list-container">
+    <div class="top-of-list-container">
+            <h2 class="folder-contents-header"><h2><%= allFolders.length %> folders</h2>
+        </div>
 <% allFolders.forEach(folder => { %>
-    <div id="folder-container">
+    
          <form action="/folder/<%= folder.id %>" method="GET">
-                <button type="submit"><%= folder.folderName %></button>
+                <button class="button-list-item" type="submit"><h3><%= folder.folderName %></h3>  <p><%= folder._count.files %> files</p></button>
             </form>
             
-    </div>
+    
 <% }) %>
-
+</div>
 
 
 
 
 <% }  else { %>
-    <h2>There are no folders yet.</h2>
+    <div class="default-header-container">
+<h2>There are no folders yet.</h2>
+<p>Add a new folder to get started.</p>
+    </div>
+    
 <% } %>
 
 

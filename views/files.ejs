@@ -1,31 +1,42 @@
 
 <body>
 
-<%- include("../partials/upload-file.ejs") %>
+    <div class="top-container">
+        <div class="top-left-container">
+             <h1>My Files</h1>
+        </div>
+    <div class="top-right-container">
+        <%- include("../partials/upload-file.ejs") %>
+    </div>
 
+</div>
 
 <% if (files.length > 0) { %>
-    <h2>My Files</h2>
+    
 
-<div class="all-files">
+
+    <div class="list-container">
+         <div id="top-of-list-container-files" class="top-of-list-container">
+            <h2 class="folder-contents-header"><h2><%= files.length %> files</h2>
+        </div>
    <% files.forEach(file => { %>
     
     <form action="file/<%= file.id %>" method="GET">
-        <button type="submit"><%= file.filename %></button>
+        <button class="button-list-item" type="submit"><h3 class="filename-header"><%= file.filename %></h3> <div class="first-file-info-container" ><p><%= file.size %> B </p><div class="vertical-line"></div> <%= file.folder ? file.folder.folderName : 'No Folder' %></p></div></button>
     </form>
         
        
   <%  }) %>
-
+</div>
 
 <dialog id="formModal">
 <button id="closeModalButton" type="button">Close</button>
     <form id="move-form" method="POST">
-<label for="folderName">Move to</label>
-<select id="folderName" name="folderName">
+<label for="folderId">Move to</label>
+<select id="folderId" name="folderId">
 <% if (folders.length > 0) { %>
    <% folders.forEach(folder => { %>
-        <option value="<%= folder.folderName %>"><%= folder.folderName %></option>
+        <option value="<%= folder.id %>"><%= folder.folderName %></option>
    <% }) %>
 <% } %>
     </select>
@@ -54,6 +65,11 @@ closeBtn.addEventListener('click', () => {
 })
 
 </script>
-</div>
-<% } %>
+
+<% }  else { %>
+    <div class="default-header-container">
+<h2>There are no files yet.</h2>
+<p>Upload a file to get started.</p>
+    </div>
+<% }%>
 </body>

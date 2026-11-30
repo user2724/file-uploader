@@ -2,56 +2,55 @@
 
 <body>
 
-<% if (!locals.user) { %>
-<h1>Welcome to Google Drive!</h1>
-<% } %>
 
 <% if (locals.user) { %>
 
- <h2>Welcome, <%= user.name %></h2> 
- 
+    <div class="top-container">
+        <div class="top-left-container">
+           <div class="top-header-container">
+ <h1>Welcome, <%= user.name %></h1>
+ <p>Get started by uploading a file or creating a new folder.</p> 
+ </div>
+ </div>
 
-
+<div class="top-right-container">
 <%- include("../partials/upload-file.ejs") %>
 
-<form action="/add-folder" method="POST">
-<h4>Add folder (replace with button later) </h4>
-<label for="folderName">Folder Name</label>
-<input name="folderName" id="folderName" type="text">
-
-<button type="submit">Add Folder</button>
-
-</form>
+<%- include("../partials/add-folder.ejs") %>
+</div>
+</div>
 
 
-<form action="/log-out" method="POST">
-    <button type="submit">Log Out</button>
-</form>
+
 
 <% } else { %>
 
 <h1>Please Log In</h1>
 
-<form action="/" method="POST">
-
+<form id="log-in-form" class="user-form" action="/" method="POST">
+<div class="user-label-input-container">
     <label for="email">Email</label>
     <input name="email" type="email" id="email" required>
-    
+    </div>
+<div class="user-label-input-container">
     <label for="password">Password</label>
     <input name="password" type="password" id="password" required>
-
+</div>
     
 
-    <button type="submit">Submit</button>
+    <button id="log-in-submit" type="submit">Submit</button>
 
    <% if (errorMessage && errorMessage.length > 0) { %>
-        <p><%= errorMessage[0] %></p>
+        <p id="error-message"><%= errorMessage[0] %></p>
     <% } %>
 
 </form>
-
+<div class="sign-up-btn-container">
 <h3>Don't have an account?</h3>
-<a href="/sign-up">Sign Up</a>
+<form action="/sign-up" method="GET">
+    <button id="get-sign-up" type="submit" class="non-list-btn">Sign Up</button>
+</form>
+</div>
 
 <% } %>
 

@@ -11,7 +11,7 @@ const multer = require("multer")
 const expressLayouts = require('express-ejs-layouts')
 const upload = multer({ /*dest: 'uploads/'*/
     storage: multer.memoryStorage(),
-    limits: { fileSize: 10 * 1024 * 1024}
+    //limits: { fileSize: 10 * 1024 * 1024}
 })
 const { createClient } = require("@supabase/supabase-js")
 
@@ -30,7 +30,7 @@ const supabase = createClient(supabaseUrl, supabaseApiKey)
 
 app.set("view engine", "ejs")
 app.set("views", path.join(__dirname, "views"))
-app.use(express.static('public'))
+app.use(express.static(path.join(__dirname, 'css')))
 app.use(expressLayouts)
 app.set('layout', 'main')
 
@@ -118,6 +118,7 @@ async function start() {
     })
 
     app.get("/files", async (req, res) => {
+            if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
 let files = []
 let folders = []
 
@@ -133,16 +134,17 @@ if ( req.user) {
             })
                 }
 
+                
        res.render("files", { files, folders, errorMessage: req.flash('error') })
        console.log("files: ", files)
     })
 
 app.post("/upload-file", upload.single('filename'), async (req, res, next) => {
-
+    if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
 try {
     if (!req.user) { return res.status(400).send("Please log in.")}
     if (!req.file) { return res.status(401).send("No file uploaded. ")}
-
+//if (req.file.size > 10000000) { return res.status(401).send("File too large. File size cannot exceed 10 MB.")}
     const safeName = req.file.originalname.replace(/[^\w.\-]/g, "_")
     const filePath = `${req.user.id}/${Date.now()}-${safeName}`
 
@@ -167,17 +169,20 @@ try {
     })
 res.redirect("/files")
 } catch (err) {
+    if ( err.code === 'EntityTooLarge') { 
+        return res.status(413).send("File size too large. File size cannot exceed 10 MB.")
+    }
     console.error("Upload failed:", err)
     if (res.headersSent) {
         return next(err)
     }
-    return res.status(500).send("Upload failed. Please check the server logs and Supabase configuration.")
+    return res.status(500).send("Upload failed.")
 }
 
 })
 
 app.get("/file/:id", async (req, res) => {
-
+    if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const fileId = Number(req.params.id) 
 
     const file = await prisma.file.findUnique({
@@ -198,7 +203,7 @@ res.render("file", { file: file, folders, errorMessage: req.flash('error')})
 })
 
 app.get("/open-file/:id", async (req, res, next) => {
-
+    if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const fileId = Number(req.params.id)
     
     const file = await prisma.file.findFirst({
@@ -210,6 +215,7 @@ app.get("/open-file/:id", async (req, res, next) => {
 })
 
 app.post("/delete-file/:id", async (req, res) => {
+        if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const fileId = Number(req.params.id)
 
      await prisma.file.delete({
@@ -222,22 +228,26 @@ app.post("/delete-file/:id", async (req, res) => {
 
 
 app.post("/move-file/:id", async (req, res) => {
-
+    if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const fileId = Number(req.params.id) // The file that you are selecting
-    const { folderName } = req.body     // The folder you want to move it to
+    const folderId = Number(req.body.folderId)
+    if (!Number.isInteger(folderId) || folderId <= 0) {
+        return res.status(400).send("Invalid folder.")
+    }
 
-
-const folder = await prisma.folder.findUnique({
-    where: { folderName: folderName}
-})
-const folderId = folder.id
+    const folder = await prisma.folder.findFirst({
+        where: { id: folderId, authorId: req.user.id }
+    })
+    if (!folder) {
+        return res.status(404).send("Folder not found.")
+    }
 
 
     const file = await prisma.file.update({
         where: { id: fileId, authorId: req.user.id },
 
         data: { 
-            folder: { connect: { folderName: folderName, id: folderId } }
+            folder: { connect: { id: folder.id } }
             
         },
 
@@ -252,6 +262,7 @@ const folderId = folder.id
 })
 
 app.get("/download-file/:id", async (req, res) => {
+        if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
 
     const fileId = Number(req.params.id)
     const file = await prisma.file.findUnique({
@@ -273,6 +284,7 @@ res.redirect(`${file.fileUrl}?download=${encodeURIComponent(file.filename)}`)
 })
 
 app.post("/add-file", async (req, res) => {
+        if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const { fileUrl } = req.body
     const user = await prisma.user.update({
         where: { id: req.user.id },
@@ -293,11 +305,12 @@ app.post("/add-file", async (req, res) => {
     }
     })
     console.log("Updated User: ", user)
-    res.redirect("/")
+    res.redirect("/files")
 })
 
 
 app.post("/add-folder", async (req, res) => {
+        if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const { folderName, files } = req.body
 
     const user = await prisma.user.update({
@@ -319,19 +332,25 @@ folders: {
     })
 
     console.log("Updated user: ", user)
-    res.redirect("/")
+    res.redirect("/folders")
 })
 
 app.get("/folders", async (req, res) => {
+        if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const allFolders = await prisma.folder.findMany({
         where: { authorId: req.user.id },
-        include: { files: true }
+        include: 
+        {
+            _count: {
+                select: { files: true}
+            }
+         }
     })
     res.render("folders.ejs", { allFolders: allFolders})
 })
 
 app.get("/folder/:id", async (req, res) => {
-
+    
     const folderId = Number(req.params.id)
 const chosenFolder = await prisma.folder.findUnique({
     where: { id: folderId},
@@ -343,12 +362,13 @@ res.render("folder.ejs", { chosenFolder: chosenFolder, folderFiles: folderFiles}
 })
 
 app.post("/delete-folder/:id", async (req, res) => {
+    if (!req.user) { return res.status(401).send("You are not authorized to view this page.")}
     const folderId = Number(req.params.id)
 
     await prisma.folder.delete({
         where: { id: folderId }
     })
-    res.redirect("/")
+    res.redirect("/folders")
 })
 
     app.get("/sign-up", (req, res) => {
@@ -435,12 +455,12 @@ const user = await prisma.user.findUnique({
 })
 
 if (!user) {
-    return done(null, false, { message: "Incorrect Email" })
+    return done(null, false, { message: "There is no account with this email. Please try again." })
 }
 
 const match = await bcrypt.compare(password, user.password)
 if (!match) {
-    return done(null, false, {message: "Incorrect Password"})
+    return done(null, false, {message: "Incorrect Password. Please try again."})
 }
 return done(null, user)
         } catch (error) {

@@ -1,0 +1,35 @@
+<button type="button" class="non-list-btn" id="open-folder-modal">New Folder</button>
+
+<dialog class="modal" id="folder-modal">
+    
+    <button class="close-modal" type="button" id="close-folder-modal">X</button>
+<form  class="modal-form" action="/add-folder" method="POST">
+<h3>New Folder</h3>
+
+<div class="label-input-btn-container">
+<div class="label-input-container">
+<label for="folderName">Folder Name</label>
+<input name="folderName" id="folderName" type="text">
+</div>
+
+<button class="modal-button" type="submit">Add Folder</button>
+</div>
+</form>
+</dialog>
+
+<script>
+
+const folderModal = document.getElementById('folder-modal')
+const openFolderModal = document.getElementById('open-folder-modal')
+const closeFolderModal = document.getElementById('close-folder-modal')
+
+openFolderModal.addEventListener('click', () => {
+    folderModal.showModal()
+})
+
+closeFolderModal.addEventListener('click', () => {
+    folderModal.close()
+})
+
+
+</script>
