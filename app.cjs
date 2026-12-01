@@ -16,12 +16,13 @@ const upload = multer({ /*dest: 'uploads/'*/
 const { createClient } = require("@supabase/supabase-js")
 
 const supabaseUrl = process.env.SUPABASE_URL
-console.log("Supabase host:", new URL(supabaseUrl).hostname)
+
 const supabaseApiKey = process.env.SUPABASE_API_KEY
 
 if (!supabaseUrl || !/^https?:\/\//i.test(supabaseUrl)) {
     throw new Error("SUPABASE_URL must be the full project URL (for example, https://<project-ref>.supabase.co), not an API key.")
 }
+console.log("Supabase host:", new URL(supabaseUrl).hostname)
 if (!supabaseApiKey) {
     throw new Error("SUPABASE_API_KEY is required.")
 }
@@ -57,7 +58,7 @@ app.use(
     cookie: {
      maxAge: 7 * 24 * 60 * 60 * 1000 // ms
     },
-    secret: 'a santa at nasa',
+    secret: process.env.SECRET_KEY,
     resave: false,
     saveUninitialized: false,
     store: new PrismaSessionStore(
